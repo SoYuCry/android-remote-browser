@@ -6,11 +6,15 @@ User-visible changes are recorded here. Keep new work under **Unreleased**; move
 
 ### Changed
 
+- Keep delayed appointments pending and retry them on the next supported working day until the launch-and-return action succeeds.
+- Allow a booked afternoon task delayed past 18:05 to run later on the same Beijing calendar day, and log the late execution.
 - Confirm the home screen before opening Feishu. Try Back once for the recognized Huawei USB connection dialog and log the attempt.
 - Keep Feishu in the foreground for 20 seconds instead of 5.
 - Document how to turn off Huawei mistouch prevention when it blocks the home screen after wake.
 
 ### Added
+
+- Record schedule registration attempts, API outcomes, cancellation, delivery metadata, clock drift and receiver-to-service delays. Increase the two rotating diagnostic files to 2 MiB each.
 
 - Wait for the wake activity to become visible and confirm the display is ON before launching Feishu; screen-off app switches no longer count as success.
 
@@ -18,7 +22,7 @@ User-visible changes are recorded here. Keep new work under **Unreleased**; move
 
 - Companion 0.3.2 follows the official mainland China 2026 holiday calendar: skip days off, include weekend makeup workdays, and pause with an update notice when the next year's calendar is missing.
 
-- Companion 0.3 optional weekday schedule: one persisted random Feishu launch-and-return attempt in each window, 08:35–08:50 and 17:50–18:05 in Asia/Shanghai, Monday–Friday. Includes exact-alarm permission setup, boot/update recovery, next-run/result display, per-window duplicate protection, and no catch-up outside the window. Screen timeout remains unchanged.
+- Companion 0.3 optional weekday schedule: one persisted random Feishu launch-and-return appointment in each window, 08:35–08:50 and 17:50–18:05 in Asia/Shanghai, Monday–Friday. Includes exact-alarm permission setup, boot/update recovery, next-run/result display, per-window duplicate protection, and retry of delayed appointments until success. Screen timeout remains unchanged.
 
 - Companion 0.2 quick-action page: pair a browser once, wake the phone, open Feishu for five seconds after foreground confirmation, and return to the launcher. Preserve the original automatic screen timeout. ([#2](https://github.com/SoYuCry/android-remote-browser/pull/2))
 - Single-use pairing codes, remembered device credentials, individual/global revocation, authenticated action requests, and duplicate/concurrent request protection.

@@ -48,7 +48,19 @@ public class ScheduleWindowTest {
         check(!ScheduleWindow.inWindow(at("2026-10-12",8,34,59)));
         check(!ScheduleWindow.inWindow(at("2026-10-12",8,50,0)));
         check(!ScheduleWindow.inWindow(at("2026-10-17",8,40,0)));
-        check(!ScheduleWindow.sameWindow(at("2026-10-12",8,40,0), at("2026-10-12",17,50,0)));
+        check(ScheduleWindow.canExecute(at("2026-10-12",8,40,0), at("2026-10-12",17,50,0)));
+        long afternoonDue = at("2026-10-12",18,2,46);
+        check(!ScheduleWindow.canExecute(afternoonDue, at("2026-10-12",18,2,4)));
+        check(ScheduleWindow.canExecute(afternoonDue, afternoonDue));
+        check(ScheduleWindow.canExecute(afternoonDue, at("2026-10-12",18,5,0)));
+        check(ScheduleWindow.canExecute(afternoonDue, at("2026-10-12",18,7,5)));
+        check(ScheduleWindow.canExecute(afternoonDue, at("2026-10-12",23,59,59)));
+        check(ScheduleWindow.canExecute(afternoonDue, at("2026-10-13",8,40,0)));
+        check(!ScheduleWindow.canExecute(afternoonDue, at("2026-10-11",18,7,5)));
+        check(ScheduleWindow.canExecute(at("2026-10-12",8,40,0), at("2026-10-12",8,50,0)));
+        check(ScheduleWindow.canExecute(at("2026-10-10",17,55,0), at("2026-10-12",8,40,0)));
+        check(!ScheduleWindow.canExecute(at("2026-10-17",17,55,0), at("2026-10-17",18,7,5)));
+        check(!ScheduleWindow.canExecute(at("2027-01-04",17,55,0), at("2027-01-04",18,7,5)));
         check(ScheduleWindow.next(at("2026-10-12",8,49,59),"",r) == at("2026-10-12",8,49,59));
         check(ScheduleWindow.key(ScheduleWindow.next(at("2026-10-12",8,49,59)+999,"",r)).equals("2026-10-12/1"));
         check(ScheduleWindow.key(ScheduleWindow.next(at("2026-10-12",8,0,0),"2026-10-12/0",r)).equals("2026-10-12/1"));
@@ -62,6 +74,6 @@ public class ScheduleWindowTest {
         check(ScheduleWindow.date(ScheduleWindow.next(at("2026-10-12",9,0,0),"2026-10-16",r)).equals(LocalDate.parse("2026-10-19")));
         java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"));
         check(ScheduleWindow.inWindow(at("2026-10-12",17,50,0)));
-        System.out.println("PASS: official holidays, makeup days, unknown calendar, random bounds, partial window, per-window exclusion, clock rollback, timezone independence");
+        System.out.println("PASS: official holidays, makeup days, unknown calendar, random bounds, afternoon same-day late execution, partial window, per-window exclusion, clock rollback, timezone independence");
     }
 }

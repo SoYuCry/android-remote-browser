@@ -12,10 +12,15 @@ import org.json.JSONObject;
 
 /**
  * Bounded, device-local diagnostics; never logs credentials or app content.
- * Device-protected files/task-events.jsonl rotates at ~512 KiB into one previous file.
+ * Device-protected files/task-events.jsonl rotates at ~2 MiB into one previous file.
  * Timestamps are UTC; elapsedMs and pid help identify clock changes and process restarts.
  * A killed process may not emit a destroy event. Heartbeats are emitted every five minutes.
  * alarm_received/schedule_due distinguish missing delivery from late processing;
+ * alarm_register_request/alarm_registered record every registration and its outcome.
+ * alarm_delivery compares the PendingIntent metadata snapshot with the persisted due time,
+ * including wall-clock versus elapsed-clock drift. UPDATE_CURRENT can replace that metadata
+ * on an existing PendingIntent, so the ID alone cannot identify an already queued broadcast.
+ * alarm_service_handling records receiver-to-service delay; schedule_check records the caller.
  * screen_confirmed/screen_timeout distinguish actual screen-on from foreground switches;
  * action_state/action_failure include final outcomes and the failure foreground package.
  * A package name alone does not identify a particular system dialog.
@@ -31,7 +36,7 @@ final class TaskLog {
                     .put("event", event).put("detail", detail);
             File dir = context.createDeviceProtectedStorageContext().getFilesDir();
             File file = new File(dir, "task-events.jsonl");
-            if (file.length() > 512 * 1024) {
+            if (file.length() > 2 * 1024 * 1024) {
                 File previous = new File(dir, "task-events.previous.jsonl");
                 if (previous.exists() && !previous.delete()) return;
                 if (!file.renameTo(previous)) return;

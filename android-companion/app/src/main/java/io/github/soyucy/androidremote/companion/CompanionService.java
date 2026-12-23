@@ -31,7 +31,7 @@ public final class CompanionService extends Service {
                 TaskLog.write(CompanionService.this, "heartbeat", "accessibility=" + (QuickActionService.current() != null));
             }
             DiagnosticSchedule.reconcile(CompanionService.this);
-            TaskScheduler.get(CompanionService.this).reconcile(true);
+            TaskScheduler.get(CompanionService.this).reconcile(true, "watchdog");
             updateNotification();
             handler.postDelayed(this, 60_000);
         }
@@ -39,6 +39,14 @@ public final class CompanionService extends Service {
 
     static void start(Context context) {
         Intent intent = new Intent(context, CompanionService.class).setAction(ACTION_START);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent);
+        else context.startService(intent);
+    }
+    static void startFromSchedule(Context context, Intent trigger) {
+        Intent intent = new Intent(context, CompanionService.class).setAction(ACTION_START)
+                .putExtra("scheduleSource", trigger.getAction())
+                .putExtra("alarmId", trigger.getStringExtra("alarmId"))
+                .putExtra("receivedElapsed", android.os.SystemClock.elapsedRealtime());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent);
         else context.startService(intent);
     }
@@ -69,6 +77,11 @@ public final class CompanionService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         TaskLog.write(this, "service_start", "startId=" + startId);
+        if (intent != null && intent.hasExtra("receivedElapsed")) {
+            TaskLog.write(this, "alarm_service_handling", "source=" + intent.getStringExtra("scheduleSource")
+                    + " id=" + intent.getStringExtra("alarmId") + " dispatchDelayMs="
+                    + (android.os.SystemClock.elapsedRealtime() - intent.getLongExtra("receivedElapsed", 0)));
+        }
         DiagnosticSchedule.reconcile(this);
         String action = intent == null ? ACTION_START : intent.getAction();
         if (ACTION_STOP.equals(action)) {
@@ -80,7 +93,7 @@ public final class CompanionService extends Service {
         if (ACTION_RESTART.equals(action)) stopProxy();
         ensureProxy();
         updateNotification();
-        TaskScheduler.get(this).reconcile(true);
+        TaskScheduler.get(this).reconcile(true, "service_start");
         return START_STICKY;
     }
 

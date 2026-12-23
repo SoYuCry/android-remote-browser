@@ -13,8 +13,11 @@ final class ScheduleWindow {
     static String key(long time) { return date(time) + "/" + slot(time); }
     // Old versions stored only the date, after handling the afternoon task.
     static String normalize(String handled) { return handled.length() == 10 ? handled + "/1" : handled; }
-    static long end(long time) { return end(date(time), slot(time)); }
-    static boolean sameWindow(long due, long now) { return key(due).equals(key(now)) && inWindow(now); }
+    // Random selection keeps its original bounds. Once booked, an appointment remains
+    // pending until it can run on a supported mainland China working day.
+    static boolean canExecute(long due, long now) {
+        return inWindow(due) && now >= due && weekday(date(now));
+    }
     static boolean weekday(LocalDate day) { return WorkCalendar.working(day); }
     static boolean inWindow(long now) {
         LocalDate day = date(now);
